@@ -44,6 +44,7 @@ public:
 
 class QTN_IMPORT_EXPORT QtnPropertyComboBox : public QComboBox
 {
+	friend class QtnPropertyEditorHandlerBase;
 	QtnPropertyDelegate *m_delegate;
 
 public:
@@ -68,12 +69,12 @@ QtnPropertyDelegate *QtnPropertyComboBox::delegate() const
 
 QtnPropertyBase *QtnPropertyComboBox::property() const
 {
-	return m_delegate->property();
+	return m_delegate ? m_delegate->property() : nullptr;
 }
 
 QtnPropertyBase *QtnPropertyComboBox::stateProperty() const
 {
-	return m_delegate->stateProperty();
+	return m_delegate ? m_delegate->stateProperty() : nullptr;
 }
 
 class QTN_IMPORT_EXPORT QtnComboBoxBttn : public QWidget

@@ -16,6 +16,7 @@ limitations under the License.
 *******************************************************************************/
 
 #include "PropertyEditorHandler.h"
+#include "PropertyEditorAux.h"
 #include "QtnProperty/Utils/InplaceEditing.h"
 #include "QtnProperty/Utils/QtnConnections.h"
 
@@ -45,6 +46,8 @@ QtnPropertyEditorHandlerBase::QtnPropertyEditorHandlerBase(
 	auto stateProperty = delegate->stateProperty();
 	if (stateProperty != property)
 	{
+		QObject::connect(stateProperty, &QObject::destroyed, this,
+			&QtnPropertyEditorHandlerBase::onPropertyDestroyed);
 		QObject::connect(stateProperty, &QtnPropertyBase::propertyDidChange,
 			this, &QtnPropertyEditorHandlerBase::onPropertyDidChange,
 			Qt::QueuedConnection);
@@ -61,7 +64,11 @@ void QtnPropertyEditorHandlerBase::cleanup()
 {
 	if (m_delegate)
 	{
-		m_delegate->m_editorHandler = nullptr;
+		// In-place editors can receive another paint before deleteLater().
+		if (auto *combo = dynamic_cast<QtnPropertyComboBox *>(m_editor))
+			combo->m_delegate = nullptr;
+		if (m_delegate->m_editorHandler == this)
+			m_delegate->m_editorHandler = nullptr;
 		m_delegate = nullptr;
 	}
 	if (m_editor)
